@@ -1,22 +1,96 @@
-"""Data level. File ini milik P4 (Level Designer) setelah serah terima.
-
-Format: tiap pijakan berupa (x, y, lebar, tinggi) dalam piksel.
-Level uji ini hanya untuk mencoba gerak dan lompat.
-Aturan GDD Zona 1: celah <= 5 stud (50 px), lebar pijakan >= 6 stud (60 px).
-"""
-
+"""Level uji P2. Semua koordinat world dalam piksel. Kenaikan tiap pijakan 60 px."""
 import pygame
 
-SPAWN = (60, 440)
-
-_PLATFORMS = [
-    (0, 500, 300, 40),     # tanah awal
-    (350, 450, 100, 16),
-    (500, 400, 100, 16),
-    (650, 350, 100, 16),
-    (800, 300, 120, 16),
+SPAWN = (60, 2264)
+PLATFORMS = [
+    (0, 2300, 260, 40, "Normal"),
+    (100, 2240, 760, 16, "Normal"),
+    (100, 2180, 760, 16, "Normal"),
+    (100, 2120, 760, 16, "Normal"),
+    (100, 2060, 760, 16, "Normal"),
+    (100, 2000, 760, 16, "Normal"),
+    (100, 1940, 760, 16, "SafetyNet"),
+    (100, 1880, 760, 16, "Normal"),
+    (100, 1820, 760, 16, "Normal"),
+    (100, 1760, 760, 16, "Normal"),
+    (100, 1700, 760, 16, "Normal"),
+    (100, 1640, 760, 16, "Normal"),
+    (100, 1580, 760, 16, "SafetyNet"),
+    (100, 1520, 760, 16, "Normal"),
+    (100, 1460, 760, 16, "Normal"),
+    (100, 1400, 760, 16, "Normal"),
+    (100, 1340, 760, 16, "Normal"),
+    (100, 1280, 760, 16, "Normal"),
+    (100, 1220, 760, 16, "SafetyNet"),
+    (100, 1160, 760, 16, "Normal"),
+    (100, 1100, 760, 16, "Normal"),
+    (100, 1040, 760, 16, "Normal"),
+    (100, 980, 760, 16, "Normal"),
+    (100, 920, 760, 16, "Normal"),
+    (100, 860, 760, 16, "SafetyNet"),
+    (100, 800, 760, 16, "Normal"),
+    (100, 740, 760, 16, "Normal"),
+    (100, 680, 760, 16, "Normal"),
+    (100, 620, 760, 16, "Normal"),
+    (100, 560, 760, 16, "Normal"),
+    (100, 500, 760, 16, "SafetyNet"),
+    (100, 440, 760, 16, "Normal"),
+    (100, 380, 760, 16, "Normal"),
+    (100, 320, 760, 16, "Normal"),
+    (100, 260, 760, 16, "Normal"),
+    (100, 200, 760, 16, "Normal"),
 ]
 
+LADDERS = [
+    (160, 2240, 2300, 42),
+    (160, 2180, 2240, 42),
+    (160, 2120, 2180, 42),
+    (160, 2060, 2120, 42),
+    (160, 2000, 2060, 42),
+    (160, 1940, 2000, 42),
+    (160, 1880, 1940, 42),
+    (160, 1820, 1880, 42),
+    (160, 1760, 1820, 42),
+    (160, 1700, 1760, 42),
+    (160, 1640, 1700, 42),
+    (160, 1580, 1640, 42),
+    (160, 1520, 1580, 42),
+    (160, 1460, 1520, 42),
+    (160, 1400, 1460, 42),
+    (160, 1340, 1400, 42),
+    (160, 1280, 1340, 42),
+    (160, 1220, 1280, 42),
+    (160, 1160, 1220, 42),
+    (160, 1100, 1160, 42),
+    (160, 1040, 1100, 42),
+    (160, 980, 1040, 42),
+    (160, 920, 980, 42),
+    (160, 860, 920, 42),
+    (160, 800, 860, 42),
+    (160, 740, 800, 42),
+    (160, 680, 740, 42),
+    (160, 620, 680, 42),
+    (160, 560, 620, 42),
+    (160, 500, 560, 42),
+    (160, 440, 500, 42),
+    (160, 380, 440, 42),
+    (160, 320, 380, 42),
+    (160, 260, 320, 42),
+    (160, 200, 260, 42),
+]
 
-def build_platforms():
-    return [pygame.Rect(*p) for p in _PLATFORMS]
+CHECKPOINTS = [
+    (260, 1940, 1),
+    (260, 1580, 2),
+    (260, 1220, 3),
+    (260, 860, 4),
+    (260, 500, 5),
+]
+FINISH = (760, 130, 55, 70)
+WORLD_WIDTH, WORLD_HEIGHT = 960, 2400
+
+def build_level():
+    platforms = [{"rect": pygame.Rect(x, y, w, h), "tag": tag} for x, y, w, h, tag in PLATFORMS]
+    ladders = [pygame.Rect(x, top, w, bottom-top) for x, top, bottom, w in LADDERS]
+    checkpoints = [{"rect": pygame.Rect(x-14, y-48, 36, 48), "x": x, "y": y, "index": i} for x, y, i in CHECKPOINTS]
+    return platforms, ladders, checkpoints, pygame.Rect(*FINISH)
