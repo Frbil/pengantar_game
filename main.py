@@ -67,7 +67,10 @@ def main():
                     climbing = False
                     player.vy = -JUMP_VELOCITY
                     player._jump_was_held = True
-                elif player.y <= min_y+0.5:
+                elif player.y <= min_y + config.LADDER_SNAP_PX:
+                    # Ratakan kaki pemain ke permukaan agar bisa langsung berjalan.
+                    player.y = float(min_y)
+                    player.rect.y = min_y
                     climbing = False
                     player.on_ground = True
                     player.vy = 0
