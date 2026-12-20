@@ -1,7 +1,7 @@
 name: Build Windows EXE
 on:
   push:
-    branches: [fitur/checkpoint-kamera]
+    branches: [main, fitur/perbaikan-p2]
   workflow_dispatch:
 jobs:
   build:
@@ -13,6 +13,8 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install --upgrade pip
       - run: pip install -r requirements.txt
+      # PyInstaller dipakai hanya untuk proses build, bukan dependensi game.
+      - run: python -m pip install pyinstaller
       - run: pyinstaller --onefile --windowed --name MountGiga2D main.py
       - uses: actions/upload-artifact@v4
         with:
