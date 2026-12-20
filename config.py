@@ -27,3 +27,14 @@ COLOR_SKY = (135, 190, 230)
 COLOR_GRASS = (76, 140, 74)     # #4C8C4A
 COLOR_DIRT = (122, 92, 58)      # #7A5C3A
 COLOR_PLAYER = (255, 200, 0)
+
+# --- Checkpoint dan tangga (GDD Mount Giga) ---
+SAFE_FALL_PX = 400             # Ambang jatuh aman: 40 stud
+STUN_FALL_PX = 1200            # Ambang gagal: 120 stud
+STUN_SECONDS = 1.0
+CHECKPOINT_DEBOUNCE = 0.5
+RESPAWN_FADE = 0.5
+LADDER_SPEED = 80              # Kecepatan panjat: 8 stud/detik
+
+# Toleransi snap puncak tangga agar pemain tidak tersangkut di bibir pijakan.
+LADDER_SNAP_PX = 4
