@@ -1,7 +1,7 @@
 """Level lengkap Zona 1 (P4: Level Designer) - Mount Giga 2D Prototype.
 Semua koordinat world dalam piksel.
 Rentang pendakian: y=3900 (0 m) -> y=300 (800 m), tinggi total world 4000 px.
-- Tebal pijakan 12 px agar ruang vertikal di bawah belokan >= 52 px (bebas mentok).
+- Tebal pijakan 12 px (termasuk Camp A/finish) agar ruang vertikal di bawah belokan >= 52 px (bebas mentok).
 - Semua 8 checkpoint (7 lentera + Camp A) berada di jalur yang pasti dilewati.
 """
 import pygame
@@ -93,7 +93,7 @@ PLATFORMS = [
     (320, 450, 150, 12, "Normal"),           # 320..470 (celah 30)
     (500, 400, 150, 12, "Normal"),           # 500..650 (celah 30, belok kiri)
     (280, 350, 190, 12, "Normal"),           # 280..470 (celah 30)
-    (500, 300, 340, 28, "Normal"),           # 500..840 (Camp A & finish)
+    (500, 300, 340, 12, "Normal"),           # 500..840 (Camp A & finish)
 ]
 
 # Format: (x, top, bottom, width)
