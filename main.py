@@ -27,6 +27,12 @@ def main():
     platform_data, ladders, checkpoints, finish = level.build_level()
     platform_rects = [p["rect"] for p in platform_data]
 
+    # Tinggi level dihitung dari spawn sampai area finish.
+    level_height_px = max(
+        1,
+        level.SPAWN[1] - (finish.bottom - config.PLAYER_H)
+    )
+
     def create_run():
         new_player = Player(*level.SPAWN)
         new_camera = Camera(config.SCREEN_H, level.WORLD_HEIGHT)
@@ -378,9 +384,10 @@ def main():
                 else max(0, now - started)
             )
 
+            # Altimeter: target 800 meter di area finish.
             altitude = (
                 (level.SPAWN[1] - player.rect.y)
-                / config.LEVEL_HEIGHT_PX
+                / level_height_px
                 * 800
             )
 
@@ -388,7 +395,7 @@ def main():
                 screen,
                 altitude,
                 cp.index,
-                8,
+                len(checkpoints),
                 "Zona 1",
                 elapsed
             )
