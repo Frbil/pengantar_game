@@ -48,7 +48,7 @@ LADDER_SNAP_PX = 4
 # =========================
 # UI/UX P3
 # =========================
-LEVEL_HEIGHT_PX = 1000
+LEVEL_HEIGHT_PX = 3600
 
 UI_FONT_SIZE = 24
 UI_SMALL_FONT_SIZE = 18
