@@ -1,10 +1,10 @@
-
 """Mount Giga 2D - Integrasi P1, P2, dan UI/UX P3."""
 
 import time
 import pygame
 import config
 import level
+import assets
 
 from player import Player, JUMP_VELOCITY
 from camera import Camera
@@ -14,6 +14,19 @@ from ui import UI
 
 def main():
     pygame.init()
+
+    # Memuat seluruh aset visual dan audio P5.
+    assets.init_audio()
+    images = assets.load_all_images()
+    sounds = assets.load_all_sounds()
+    scaled_cache = {}
+
+    def get_scaled_image(name, size):
+        """Menyimpan hasil resize agar tidak dihitung ulang setiap frame."""
+        key = (name, size)
+        if key not in scaled_cache:
+            scaled_cache[key] = pygame.transform.smoothscale(images[name], size)
+        return scaled_cache[key]
 
     screen = pygame.display.set_mode(
         (config.SCREEN_W, config.SCREEN_H)
@@ -181,6 +194,7 @@ def main():
                         climbing = False
                         player.vy = -JUMP_VELOCITY
                         player._jump_was_held = True
+                        assets.play_sound(sounds.get("jump"))
 
                     elif player.y <= min_y + config.LADDER_SNAP_PX:
                         player.y = float(min_y)
@@ -199,9 +213,14 @@ def main():
 
                     was_ground = player.on_ground
 
+                    previous_vy = player.vy
                     player.update(
                         dt, keys, platform_rects
                     )
+
+                    # Suara diputar hanya saat input benar-benar memulai lompatan.
+                    if previous_vy >= 0 and player.vy < 0:
+                        assets.play_sound(sounds.get("jump"))
 
                     if not player.on_ground and player.vy > 0:
                         cp.begin_fall(player.rect.bottom)
@@ -224,6 +243,7 @@ def main():
 
                 # Checkpoint
                 if cp.touch_lantern(player.rect, now):
+                    assets.play_sound(sounds.get("checkpoint"))
                     message = f"Checkpoint {cp.index} tersimpan!"
                     message_until = now + 2
 
@@ -238,6 +258,10 @@ def main():
                 if player.rect.colliderect(finish):
                     finish_time = now - started
                     state = "RESULT"
+
+            # Efek suara jatuh diputar saat sistem P2 meminta respawn.
+            if cp.respawn_at is not None:
+                assets.play_sound(sounds.get("fall"))
 
             # Respawn otomatis dari sistem P2
             if cp.respawn_at is not None:
@@ -257,125 +281,66 @@ def main():
         # =========================
         # 3. GAMBAR LAYAR
         # =========================
-        screen.fill(config.COLOR_SKY)
+        screen.blit(images["sky"], (0, 0))
 
         if state != "MENU":
 
-            par = camera.y * 0.18
+            # Platform: gambar disesuaikan dengan jenis pijakan.
+            platform_asset = {
+                "SafetyNet": "platform_safe",
+                "Slippery": "platform_slippery",
+                "Brittle": "platform_brittle",
+            }
 
-            pygame.draw.polygon(
-                screen,
-                (105, 145, 165),
-                [(0, 430-par), (220, 170-par), (450, 430-par)]
-            )
-
-            pygame.draw.polygon(
-                screen,
-                (80, 125, 150),
-                [(350, 450-par), (650, 130-par), (980, 450-par)]
-            )
-
-            # Platform
             for p in platform_data:
                 rect = camera.apply(p["rect"])
-
-                color = (
-                    (75, 160, 90)
-                    if p["tag"] == "SafetyNet"
-                    else config.COLOR_DIRT
+                image_key = platform_asset.get(
+                    p["tag"], "platform_grass"
                 )
 
-                pygame.draw.rect(
-                    screen, color, rect, border_radius=4
+                # Visual dibuat sedikit lebih tebal daripada hitbox,
+                # tetapi posisi permukaan atas tetap sejajar dengan hitbox.
+                visual_size = (rect.width, max(rect.height, 34))
+                platform_image = get_scaled_image(image_key, visual_size)
+                screen.blit(
+                    platform_image,
+                    (rect.x, rect.y)
                 )
 
-                pygame.draw.rect(
-                    screen,
-                    config.COLOR_GRASS,
-                    (rect.x, rect.y, rect.width, 5),
-                    border_radius=2
-                )
-
-            # Tangga
+            # Tangga kayu
             for ladder in ladders:
                 rect = camera.apply(ladder)
-
-                pygame.draw.line(
-                    screen, (115, 75, 40),
-                    (rect.x+6, rect.y),
-                    (rect.x+6, rect.bottom), 4
+                ladder_image = get_scaled_image(
+                    "ladder", (rect.width, rect.height)
                 )
+                screen.blit(ladder_image, rect.topleft)
 
-                pygame.draw.line(
-                    screen, (115, 75, 40),
-                    (rect.right-6, rect.y),
-                    (rect.right-6, rect.bottom), 4
-                )
-
-                for yy in range(rect.y+8, rect.bottom, 18):
-                    pygame.draw.line(
-                        screen, (190, 145, 85),
-                        (rect.x+6, yy),
-                        (rect.right-6, yy), 3
-                    )
-
-            # Checkpoint
+            # Lentera checkpoint: menyala jika sudah berhasil diaktifkan.
             for item in checkpoints:
                 rect = camera.apply(item["rect"])
-
-                color = (
-                    (60, 220, 100)
+                image_key = (
+                    "lantern_on"
                     if item["index"] <= cp.index
-                    else (235, 190, 55)
+                    else "lantern_off"
                 )
-
-                pygame.draw.line(
-                    screen, (40, 40, 40),
-                    (rect.x+8, rect.y),
-                    (rect.x+8, rect.bottom), 3
+                lantern_image = get_scaled_image(
+                    image_key, (rect.width, rect.height)
                 )
+                screen.blit(lantern_image, rect.topleft)
 
-                pygame.draw.polygon(
-                    screen, color,
-                    [
-                        (rect.x+10, rect.y+3),
-                        (rect.x+38, rect.y+13),
-                        (rect.x+10, rect.y+23)
-                    ]
-                )
-
-                pygame.draw.circle(
-                    screen, (255, 190, 50),
-                    (rect.centerx, rect.y+35), 6
-                )
-
-            # Garis finish
+            # Bendera finish
             finish_rect = camera.apply(finish)
-
-            pygame.draw.line(
-                screen, (40, 40, 40),
-                (finish_rect.x+8, finish_rect.bottom),
-                (finish_rect.x+8, finish_rect.y-35), 4
+            finish_image = get_scaled_image(
+                "finish_flag", (finish_rect.width, finish_rect.height)
             )
+            screen.blit(finish_image, finish_rect.topleft)
 
-            pygame.draw.polygon(
-                screen, (220, 50, 55),
-                [
-                    (finish_rect.x+10, finish_rect.y-33),
-                    (finish_rect.x+50, finish_rect.y-22),
-                    (finish_rect.x+10, finish_rect.y-11)
-                ]
-            )
-
-            # Pemain
+            # Karakter pemain
             player_rect = camera.apply(player.rect)
-
-            pygame.draw.rect(
-                screen,
-                config.COLOR_PLAYER,
-                player_rect,
-                border_radius=5
+            player_image = get_scaled_image(
+                "player", (player_rect.width, player_rect.height)
             )
+            screen.blit(player_image, player_rect.topleft)
 
             # Waktu dan altimeter
             elapsed = (
