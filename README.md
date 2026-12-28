@@ -12,9 +12,13 @@
 ## Cara Menjalankan Game
 
 ### Dari Build (`.exe`)
-1. Ekstrak file `main.zip`.
-2. Buka folder hasil ekstrak.
-3. Klik dua kali file `main.exe` untuk mulai bermain.
+Build Windows dibuat otomatis oleh GitHub Actions. Untuk membuatnya secara manual:
+1. Buka tab **Actions** di repositori GitHub.
+2. Pilih workflow **Build Windows EXE**, lalu klik **Run workflow**.
+3. Setelah proses selesai, unduh artifact **MountGiga2D-Windows-EXE**.
+4. Ekstrak ZIP hasil unduhan dan klik dua kali `MountGiga2D.exe`.
+
+File `.exe` sudah menyertakan Python, Pygame, dan aset game; Python tidak perlu dipasang di komputer untuk memainkannya.
 
 ### Dari Kode Sumber (Source Code)
 Pastikan Python dan dependensi sudah terpasang, lalu jalankan di terminal:
